@@ -234,6 +234,7 @@
     line-height: 1.7;
     max-width: 500px;
     position: relative;
+    width: 100%;
   }
   .wish-text p {
     opacity: 0;
@@ -368,14 +369,16 @@
   /* ===== ФИНАЛЬНАЯ СТРОКА ===== */
   .final-line {
     position: absolute;
-    left: 50%;
+    left: 0;
+    right: 0;
     top: 50%;
-    transform: translate(-50%, 80px) scale(0.9);
+    transform: translateY(80px) scale(0.9);
     opacity: 0;
     transition: none;
     color: #ffd93d;
     font-weight: 700;
-    font-size: clamp(1.1rem, 3.2vw, 1.5rem);
+    font-size: clamp(1rem, 2.8vw, 1.25rem);
+    line-height: 1.6;
     text-shadow: 0 0 10px rgba(255, 215, 0, 0.6), 0 0 20px rgba(255, 107, 107, 0.4);
     margin: 0;
     display: none;
@@ -387,7 +390,7 @@
   .final-line.show {
     display: block;
     opacity: 1;
-    transform: translate(-50%, -50%) scale(1);
+    transform: translateY(-50%) scale(1);
     animation: finalGlow 2s ease-in-out infinite;
   }
   @keyframes finalGlow {
@@ -510,7 +513,7 @@
       <p class="burn-line">...И чтобы рассеялись все твои печали и трудности.</p>
       <p class="burn-line">С Новым годом мой Апрель, моё чудо, моя бесценная.</p>
       <p class="burn-line"> .... Я люблю тебя Алёна, намного больше, чем ты можешь себе представить... ❤️</p>
-      <p class="final-line" id="finalLine">И всё равно я буду любить тебя...</p>
+      <p class="final-line" id="finalLine">Но всё-таки Алёна, ты ангел и ты самая уникальная и удивительная девушка из всех, ты единственная и тебе нет аналогов.</p>
     </div>
   </div>
 
@@ -1020,14 +1023,14 @@ function showFinalLine() {
 
   finalLine.style.display = 'block';
   finalLine.style.opacity = 0;
-  finalLine.style.transform = 'translate(-50%, 80px) scale(0.9)';
+  finalLine.style.transform = 'translateY(80px) scale(0.9)';
   finalLine.style.transition = 'none';
 
   void finalLine.offsetWidth;
 
   finalLine.style.transition = 'opacity 2.5s ease, transform 2.5s cubic-bezier(0.22, 1, 0.36, 1)';
   finalLine.style.opacity = 1;
-  finalLine.style.transform = 'translate(-50%, -50%) scale(1)';
+  finalLine.style.transform = 'translateY(-50%) scale(1)';
   finalLine.classList.add('show');
 }
 
@@ -1066,7 +1069,7 @@ function clearBurn() {
     finalLine.classList.remove('show');
     finalLine.style.display = 'none';
     finalLine.style.opacity = 0;
-    finalLine.style.transform = 'translate(-50%, 80px) scale(0.9)';
+    finalLine.style.transform = 'translateY(80px) scale(0.9)';
   }
 
   snowFlakes = [];
