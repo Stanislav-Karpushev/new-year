@@ -369,25 +369,21 @@
     100% { opacity: 0; transform: translate(var(--dx, 0), var(--dy, -70px)) scale(0.2); }
   }
 
-  /* ===== ФИНАЛЬНАЯ СТРОКА — поднята выше ===== */
+  /* ===== ФИНАЛЬНАЯ СТРОКА ===== */
   .final-line {
     position: absolute;
     left: 0;
     right: 0;
     top: 38%;
-    transform: translateY(80px) scale(0.9);
-    opacity: 0;
+    transform: translateY(0) scale(1);
+    opacity: 1;
     transition: none;
     font-family: 'Great Vibes', 'Marck Script', cursive;
     font-size: clamp(1.4rem, 4.2vw, 2.2rem);
     font-weight: 400;
     line-height: 1.4;
     letter-spacing: 0.5px;
-    background: linear-gradient(135deg, #ffe6f2 0%, #ffb3d9 30%, #ffd93d 70%, #ff8fb1 100%);
-    background-size: 200% 200%;
-    -webkit-background-clip: text;
-    background-clip: text;
-    -webkit-text-fill-color: transparent;
+    color: #fff;
     margin: 0;
     display: none;
     width: 100%;
@@ -396,20 +392,47 @@
     z-index: 5;
     padding: 0 10px;
   }
-  .final-line.show {
-    display: block;
-    opacity: 1;
-    transform: translateY(-50%) scale(1);
-    animation: finalGradient 6s ease infinite, finalGlow 2.5s ease-in-out infinite;
+  .final-line .char.appear {
+    display: inline-block;
+    will-change: transform, opacity, filter;
+    animation: appearAway var(--dur, 1.5s) ease-out forwards;
+    animation-delay: var(--delay, 0s);
+    opacity: 0;
   }
-  @keyframes finalGradient {
-    0% { background-position: 0% 50%; }
-    50% { background-position: 100% 50%; }
-    100% { background-position: 0% 50%; }
-  }
-  @keyframes finalGlow {
-    0%, 100% { filter: drop-shadow(0 0 8px rgba(255, 179, 217, 0.6)) drop-shadow(0 0 16px rgba(255, 143, 177, 0.4)); }
-    50% { filter: drop-shadow(0 0 16px rgba(255, 215, 0, 0.8)) drop-shadow(0 0 32px rgba(255, 143, 177, 0.7)); }
+  @keyframes appearAway {
+    0% {
+      opacity: 0;
+      color: #333;
+      transform: translateY(-20px) scale(0.82) rotate(3deg);
+      filter: blur(2.5px) grayscale(1);
+      text-shadow: none;
+    }
+    22% {
+      opacity: 0.45;
+      color: #8a4a1a;
+      transform: translateY(-10px) scale(0.9) rotate(-2deg);
+      filter: blur(1.5px) grayscale(0.6);
+    }
+    45% {
+      opacity: 0.9;
+      color: #ff8c1a;
+      transform: translateY(-4px) scale(0.97) rotate(1deg);
+      filter: blur(0.8px) brightness(1.1);
+      text-shadow: 0 0 14px #ff6b00;
+    }
+    70% {
+      opacity: 1;
+      color: #ffd93d;
+      filter: blur(0.3px) brightness(1.3);
+      text-shadow: 0 0 10px #ff9d00, 0 0 20px #ff6b00;
+    }
+    100% {
+      opacity: 1;
+      color: #ffd93d;
+      transform: translateY(0) scale(1) rotate(0deg);
+      filter: blur(0) brightness(1);
+      text-shadow: 0 0 12px rgba(255, 215, 0, 0.6), 0 0 24px rgba(255, 107, 107, 0.4);
+    }
   }
 
   @media (max-width: 480px) {
@@ -525,13 +548,13 @@
     <div class="wish-text">
       <p class="burn-line">Алёночка, Дорогая</p>
       <p class="burn-line" data-stop="true">Я желаю чтобы Ангел больше не грустил...</p>
-      <p class="burn-line">...Чтобы каждый день начинался с твоей улыбки,</p>
-      <p class="burn-line">...Чтобы сбылись все твои мечты и цели,</p>
-      <p class="burn-line">...Чтобы рядом были те, кто тебя ценит и любит,</p>
-      <p class="burn-line">...И чтобы рассеялись все твои печали и трудности.</p>
+      <p class="burn-line">Чтобы каждый день начинался с твоей улыбки,</p>
+      <p class="burn-line">Чтобы сбылись все твои мечты и цели,</p>
+      <p class="burn-line">Чтобы рядом были те, кто тебя ценит и любит,</p>
+      <p class="burn-line">И чтобы рассеялись все твои печали и трудности.</p>
       <p class="burn-line">С Новым годом мой Апрель, моё чудо, моя бесценная.</p>
-      <p class="burn-line"> .... Я люблю тебя Алёна, намного больше, чем ты можешь себе представить... ❤️</p>
-      <p class="final-line" id="finalLine">Но всё-таки Алёна, ты ангел и ты самая уникальная и удивительная девушка из всех, ты единственная и тебе нет аналогов.</p>
+      <p class="burn-line"> Я люблю тебя Алёна, намного больше, чем ты можешь себе представить... ❤️</p>
+      <p class="final-line" id="finalLine">Пусть в новом году ты будешь счастлива! Самая удивительная, самая нежная и самая родная, Алёночка. </p>
     </div>
   </div>
 
@@ -688,8 +711,11 @@ function startSnow(canvas) {
 }
 startSnow(document.getElementById('snow1'));
 
-/* ===== СИСТЕМА ПОГОДЫ (1 ЦИКЛ = ВСЯ ПЕСНЯ, 4 ФАЗЫ) ===== */
-let weatherState = { snowCount: 80, snowSpeed: 1, wind: 0, rainCount: 0 };
+/* ===== СИСТЕМА ПОГОДЫ (ПЛАВНАЯ, 4 ФАЗЫ ЗА ПЕСНЮ) ===== */
+let weatherState = {
+  snowCount: 80, snowSpeed: 1, wind: 0, rainCount: 0,
+  targetSnowCount: 80, targetSnowSpeed: 1, targetWind: 0, targetRainCount: 0
+};
 let snowFlakes = [];
 let rainFlakes = [];
 let weatherStarted = false;
@@ -742,31 +768,33 @@ function startWeatherSystem() {
 function applyWeatherPhase(phase) {
   switch (phase) {
     case 0:
-      weatherState.snowCount = 80;
-      weatherState.snowSpeed = 1;
-      weatherState.wind = 0;
-      weatherState.rainCount = 0;
+      weatherState.targetSnowCount = 80;
+      weatherState.targetSnowSpeed = 1;
+      weatherState.targetWind = 0;
+      weatherState.targetRainCount = 0;
       break;
     case 1:
-      weatherState.snowCount = 180;
-      weatherState.snowSpeed = 1.6;
-      weatherState.wind = 0.3;
-      weatherState.rainCount = 0;
+      weatherState.targetSnowCount = 180;
+      weatherState.targetSnowSpeed = 1.6;
+      weatherState.targetWind = 0.3;
+      weatherState.targetRainCount = 0;
       break;
     case 2:
-      weatherState.snowCount = 120;
-      weatherState.snowSpeed = 1.4;
-      weatherState.wind = 0.6;
-      weatherState.rainCount = 80;
+      weatherState.targetSnowCount = 120;
+      weatherState.targetSnowSpeed = 1.4;
+      weatherState.targetWind = 0.6;
+      weatherState.targetRainCount = 80;
       break;
     case 3:
-      weatherState.snowCount = 260;
-      weatherState.snowSpeed = 2.2;
-      weatherState.wind = 1.6;
-      weatherState.rainCount = 40;
+      weatherState.targetSnowCount = 260;
+      weatherState.targetSnowSpeed = 2.2;
+      weatherState.targetWind = 1.6;
+      weatherState.targetRainCount = 40;
       break;
   }
 }
+
+function lerp(a, b, t) { return a + (b - a) * t; }
 
 function initWeatherCanvas(canvas, type) {
   if (canvas._init) return;
@@ -783,17 +811,22 @@ function initWeatherCanvas(canvas, type) {
   window.addEventListener('resize', resize);
 
   function loop() {
+    weatherState.snowCount = lerp(weatherState.snowCount, weatherState.targetSnowCount, 0.015);
+    weatherState.snowSpeed = lerp(weatherState.snowSpeed, weatherState.targetSnowSpeed, 0.015);
+    weatherState.wind = lerp(weatherState.wind, weatherState.targetWind, 0.015);
+    weatherState.rainCount = lerp(weatherState.rainCount, weatherState.targetRainCount, 0.015);
+
     ctx.clearRect(0, 0, W, H);
 
     if (type === 'snow') {
-      const target = weatherState.snowCount;
+      const target = Math.round(weatherState.snowCount);
       while (snowFlakes.length < target) {
         snowFlakes.push({
           x: Math.random() * W,
           y: Math.random() * H,
           r: Math.random() * 2.5 + 0.8,
-          s: (Math.random() * 1.2 + 0.4) * weatherState.snowSpeed,
-          drift: (Math.random() * 0.6 - 0.3) + weatherState.wind * (Math.random() * 0.8 + 0.2),
+          s: Math.random() * 1.2 + 0.4,
+          drift: Math.random() * 0.6 - 0.3,
           a: Math.random() * 0.6 + 0.3
         });
       }
@@ -805,37 +838,38 @@ function initWeatherCanvas(canvas, type) {
         ctx.fillStyle = `rgba(255,255,255,${f.a})`;
         ctx.fill();
 
-        f.y += f.s;
-        f.x += f.drift + weatherState.wind * 0.4;
+        f.y += f.s * weatherState.snowSpeed;
+        f.x += f.drift + weatherState.wind * 0.6;
 
         if (f.y > H + 5) { f.y = -5; f.x = Math.random() * W; }
         if (f.x > W + 5) f.x = -5;
         if (f.x < -5) f.x = W + 5;
       });
     } else {
-      const target = weatherState.rainCount;
+      const target = Math.round(weatherState.rainCount);
       while (rainFlakes.length < target) {
         rainFlakes.push({
           x: Math.random() * W,
           y: Math.random() * H,
           len: Math.random() * 14 + 8,
           s: Math.random() * 12 + 8,
-          wind: weatherState.wind * 3 + (Math.random() * 2 - 1),
+          wind: Math.random() * 2 - 1,
           a: Math.random() * 0.4 + 0.2
         });
       }
       while (rainFlakes.length > target) rainFlakes.pop();
 
       rainFlakes.forEach(r => {
+        const windNow = r.wind + weatherState.wind * 4;
         ctx.beginPath();
         ctx.strokeStyle = `rgba(180, 220, 255, ${r.a})`;
         ctx.lineWidth = 1.2;
         ctx.moveTo(r.x, r.y);
-        ctx.lineTo(r.x + r.wind, r.y + r.len);
+        ctx.lineTo(r.x + windNow, r.y + r.len);
         ctx.stroke();
 
-        r.y += r.s;
-        r.x += r.wind;
+        r.y += r.s * 0.5;
+        r.x += windNow * 0.5;
 
         if (r.y > H + 20) { r.y = -20; r.x = Math.random() * W; }
         if (r.x > W + 20) r.x = -20;
@@ -1035,21 +1069,54 @@ function startBurning() {
   burnTimers.push(finalTimer);
 }
 
+/* ===== ФИНАЛЬНАЯ СТРОКА — появление по буквам (испепеление наоборот) ===== */
 function showFinalLine() {
   const finalLine = document.getElementById('finalLine');
   if (!finalLine) return;
 
+  const text = finalLine.textContent;
+  finalLine.textContent = '';
   finalLine.style.display = 'block';
-  finalLine.style.opacity = 0;
-  finalLine.style.transform = 'translateY(80px) scale(0.9)';
-  finalLine.style.transition = 'none';
+  finalLine.classList.remove('show');
+
+  const allChars = [];
+  const words = text.split(' ');
+  words.forEach((word, wi) => {
+    const wordSpan = document.createElement('span');
+    wordSpan.className = 'word';
+    wordSpan.style.display = 'inline-block';
+    wordSpan.style.whiteSpace = 'nowrap';
+
+    [...word].forEach((ch) => {
+      const span = document.createElement('span');
+      span.className = 'char appear';
+      span.textContent = ch;
+      wordSpan.appendChild(span);
+      allChars.push(span);
+    });
+
+    finalLine.appendChild(wordSpan);
+
+    if (wi < words.length - 1) {
+      finalLine.appendChild(document.createTextNode(' '));
+    }
+  });
+
+  // Появление сверху вниз (как исчезали — снизу вверх)
+  const perChar = 0.06;
+  const dur = 1.4;
+
+  allChars.forEach((span, i) => {
+    const delay = i * perChar;
+    span.style.setProperty('--delay', delay + 's');
+    span.style.setProperty('--dur', dur + 's');
+  });
 
   void finalLine.offsetWidth;
 
-  finalLine.style.transition = 'opacity 2.5s ease, transform 2.5s cubic-bezier(0.22, 1, 0.36, 1)';
-  finalLine.style.opacity = 1;
-  finalLine.style.transform = 'translateY(-50%) scale(1)';
-  finalLine.classList.add('show');
+  allChars.forEach((span) => {
+    span.classList.add('appear');
+  });
 }
 
 function spawnEmbers(el) {
@@ -1086,8 +1153,7 @@ function clearBurn() {
   if (finalLine) {
     finalLine.classList.remove('show');
     finalLine.style.display = 'none';
-    finalLine.style.opacity = 0;
-    finalLine.style.transform = 'translateY(80px) scale(0.9)';
+    finalLine.textContent = 'Пусть в новом году ты будешь счастлива! Самая удивительная, самая нежная и самая родная, Алёночка.';
   }
 
   snowFlakes = [];
@@ -1096,6 +1162,10 @@ function clearBurn() {
   weatherState.snowSpeed = 1;
   weatherState.wind = 0;
   weatherState.rainCount = 0;
+  weatherState.targetSnowCount = 80;
+  weatherState.targetSnowSpeed = 1;
+  weatherState.targetWind = 0;
+  weatherState.targetRainCount = 0;
   weatherStarted = false;
   const rc = document.getElementById('rain2');
   if (rc) {
