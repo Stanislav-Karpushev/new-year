@@ -262,7 +262,6 @@
     transition: opacity 0.9s ease, transform 0.9s ease;
   }
 
-  /* Сердце — красное, вне градиента */
   .heart {
     -webkit-text-fill-color: #ff3b3b !important;
     color: #ff3b3b !important;
@@ -273,7 +272,6 @@
     display: inline-block;
   }
 
-  /* Сердце в режиме испепеления — тоже горит, но остаётся красным */
   .heart-char {
     display: inline-block;
     will-change: transform, opacity, filter;
@@ -286,6 +284,8 @@
     -webkit-background-clip: initial !important;
     background-clip: initial !important;
     font-style: normal;
+    isolation: isolate;
+    z-index: 2;
   }
 
   .back-btn {
@@ -781,6 +781,18 @@ let weatherStarted = false;
 
 function startWeatherSystem() {
   if (weatherStarted) return;
+
+  // СБРОС состояния погоды перед стартом
+  snowFlakes = [];
+  rainFlakes = [];
+  weatherState.snowCount = 80;
+  weatherState.snowSpeed = 1;
+  weatherState.wind = 0;
+  weatherState.rainCount = 0;
+  weatherState.targetSnowCount = 80;
+  weatherState.targetSnowSpeed = 1;
+  weatherState.targetWind = 0;
+  weatherState.targetRainCount = 0;
 
   const snowCanvas = document.getElementById('snow2');
   const rainCanvas = document.getElementById('rain2');
