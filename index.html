@@ -365,7 +365,7 @@
     100% { opacity: 0; transform: translate(var(--dx, 0), var(--dy, -70px)) scale(0.2); }
   }
 
-  /* ===== ФИНАЛЬНАЯ СТРОКА — плавно выезжает снизу к середине текста ===== */
+  /* ===== ФИНАЛЬНАЯ СТРОКА ===== */
   .final-line {
     position: absolute;
     left: 50%;
@@ -667,7 +667,7 @@ function startSnow(canvas) {
 }
 startSnow(document.getElementById('snow1'));
 
-/* ===== СИСТЕМА ПОГОДЫ (4 ФАЗЫ × 2 ЦИКЛА) ===== */
+/* ===== СИСТЕМА ПОГОДЫ (1 ЦИКЛ = ВСЯ ПЕСНЯ, 4 ФАЗЫ) ===== */
 let weatherState = { snowCount: 80, snowSpeed: 1, wind: 0, rainCount: 0 };
 let snowFlakes = [];
 let rainFlakes = [];
@@ -675,7 +675,6 @@ let weatherStarted = false;
 
 function startWeatherSystem() {
   if (weatherStarted) return;
-  weatherStarted = true;
 
   const snowCanvas = document.getElementById('snow2');
   const rainCanvas = document.getElementById('rain2');
@@ -684,18 +683,38 @@ function startWeatherSystem() {
   initWeatherCanvas(snowCanvas, 'snow');
   initWeatherCanvas(rainCanvas, 'rain');
 
-  const duration = (song.duration && isFinite(song.duration)) ? song.duration : 30;
-  const halfSong = duration / 2;
-  const phaseLen = halfSong / 4;
+  function launch() {
+    weatherStarted = true;
+    const duration = (song.duration && isFinite(song.duration)) ? song.duration : 30;
+    const phaseLen = duration / 4;
 
-  for (let cycle = 0; cycle < 2; cycle++) {
     for (let phase = 0; phase < 4; phase++) {
-      const startTime = (cycle * 4 + phase) * phaseLen * 1000;
+      const startTime = phase * phaseLen * 1000;
       const t = setTimeout(() => {
         applyWeatherPhase(phase);
       }, startTime);
       burnTimers.push(t);
     }
+  }
+
+  if (song.readyState >= 1 && isFinite(song.duration)) {
+    launch();
+  } else {
+    let launched = false;
+    const onMeta = () => {
+      if (launched) return;
+      launched = true;
+      song.removeEventListener('loadedmetadata', onMeta);
+      launch();
+    };
+    song.addEventListener('loadedmetadata', onMeta);
+    const fallback = setTimeout(() => {
+      if (launched) return;
+      launched = true;
+      song.removeEventListener('loadedmetadata', onMeta);
+      launch();
+    }, 3000);
+    burnTimers.push(fallback);
   }
 }
 
@@ -995,21 +1014,17 @@ function startBurning() {
   burnTimers.push(finalTimer);
 }
 
-/* ===== ФИНАЛЬНАЯ СТРОКА — плавно выезжает снизу к середине текста ===== */
 function showFinalLine() {
   const finalLine = document.getElementById('finalLine');
   if (!finalLine) return;
 
-  // Показываем элемент, но с opacity 0 и сдвигом вниз
   finalLine.style.display = 'block';
   finalLine.style.opacity = 0;
   finalLine.style.transform = 'translate(-50%, 80px) scale(0.9)';
   finalLine.style.transition = 'none';
 
-  // Форсируем рефлоу
   void finalLine.offsetWidth;
 
-  // Включаем transition и плавно выезжаем к центру + проявляемся
   finalLine.style.transition = 'opacity 2.5s ease, transform 2.5s cubic-bezier(0.22, 1, 0.36, 1)';
   finalLine.style.opacity = 1;
   finalLine.style.transform = 'translate(-50%, -50%) scale(1)';
@@ -1054,13 +1069,13 @@ function clearBurn() {
     finalLine.style.transform = 'translate(-50%, 80px) scale(0.9)';
   }
 
-  // сброс погоды
   snowFlakes = [];
   rainFlakes = [];
   weatherState.snowCount = 80;
   weatherState.snowSpeed = 1;
   weatherState.wind = 0;
   weatherState.rainCount = 0;
+  weatherStarted = false;
   const rc = document.getElementById('rain2');
   if (rc) {
     const rctx = rc.getContext('2d');
