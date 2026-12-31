@@ -4,6 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Алёна, с Новым 2027 годом!</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Marck+Script&display=swap" rel="stylesheet">
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; }
 
@@ -244,7 +247,7 @@
   }
 
   .back-btn {
-    margin-top: 22px;
+    margin-top: 40px;
     padding: 10px 24px;
     font-size: 0.95rem;
     border-radius: 30px;
@@ -366,36 +369,47 @@
     100% { opacity: 0; transform: translate(var(--dx, 0), var(--dy, -70px)) scale(0.2); }
   }
 
-  /* ===== ФИНАЛЬНАЯ СТРОКА ===== */
+  /* ===== ФИНАЛЬНАЯ СТРОКА — поднята выше ===== */
   .final-line {
     position: absolute;
     left: 0;
     right: 0;
-    top: 50%;
+    top: 38%;
     transform: translateY(80px) scale(0.9);
     opacity: 0;
     transition: none;
-    color: #ffd93d;
-    font-weight: 700;
-    font-size: clamp(1rem, 2.8vw, 1.25rem);
-    line-height: 1.6;
-    text-shadow: 0 0 10px rgba(255, 215, 0, 0.6), 0 0 20px rgba(255, 107, 107, 0.4);
+    font-family: 'Great Vibes', 'Marck Script', cursive;
+    font-size: clamp(1.4rem, 4.2vw, 2.2rem);
+    font-weight: 400;
+    line-height: 1.4;
+    letter-spacing: 0.5px;
+    background: linear-gradient(135deg, #ffe6f2 0%, #ffb3d9 30%, #ffd93d 70%, #ff8fb1 100%);
+    background-size: 200% 200%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
     margin: 0;
     display: none;
     width: 100%;
     text-align: center;
     pointer-events: none;
     z-index: 5;
+    padding: 0 10px;
   }
   .final-line.show {
     display: block;
     opacity: 1;
     transform: translateY(-50%) scale(1);
-    animation: finalGlow 2s ease-in-out infinite;
+    animation: finalGradient 6s ease infinite, finalGlow 2.5s ease-in-out infinite;
+  }
+  @keyframes finalGradient {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
   }
   @keyframes finalGlow {
-    0%, 100% { text-shadow: 0 0 10px rgba(255, 215, 0, 0.6), 0 0 20px rgba(255, 107, 107, 0.4); }
-    50% { text-shadow: 0 0 20px rgba(255, 215, 0, 0.9), 0 0 40px rgba(255, 107, 107, 0.7); }
+    0%, 100% { filter: drop-shadow(0 0 8px rgba(255, 179, 217, 0.6)) drop-shadow(0 0 16px rgba(255, 143, 177, 0.4)); }
+    50% { filter: drop-shadow(0 0 16px rgba(255, 215, 0, 0.8)) drop-shadow(0 0 32px rgba(255, 143, 177, 0.7)); }
   }
 
   @media (max-width: 480px) {
@@ -408,6 +422,10 @@
     .ornament[data-id="4"] { top: 160px; }
     .ornament[data-id="5"] { top: 168px; }
     .music-btn { width: 44px; height: 44px; font-size: 1.2rem; top: 14px; right: 14px; }
+    .final-line { top: 32%; font-size: clamp(1.2rem, 5vw, 1.8rem); line-height: 1.3; }
+  }
+  @media (max-width: 380px) {
+    .final-line { top: 28%; font-size: clamp(1rem, 5vw, 1.5rem); }
   }
 </style>
 </head>
