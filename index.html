@@ -1157,6 +1157,21 @@
       }
       startSnow(document.getElementById("snow1"));
 
+      /* ===== КЛИК ПО ФОТО — ИСКРЫ + ЗВУК ===== */
+const photoSliderEl = document.getElementById('photoSlider');
+if (photoSliderEl) {
+  photoSliderEl.addEventListener('click', () => {
+    const rect = photoSliderEl.getBoundingClientRect();
+    const cx = rect.left + rect.width / 2;
+    const cy = rect.top + rect.height / 2;
+    if (fx2._burst) {
+      fx2._burst(cx, cy, '#ff6b6b');
+      fx2._burst(cx, cy - 10, '#ffd93d');
+    }
+    ding(1200);
+  });
+}
+
       /* ===== СИСТЕМА ПОГОДЫ ===== */
       let weatherState = {
         snowCount: 80,
